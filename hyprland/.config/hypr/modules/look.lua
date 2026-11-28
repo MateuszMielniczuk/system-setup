@@ -48,6 +48,10 @@ hl.config({
         mouse_move_enables_dpms = true,
         -- If hyprlock crashes, a new hyprlock can take over the locked session
         allow_session_lock_restore = true,
+        -- Maximized/fullscreen passes to the window you focus (Super+Tab) or that
+        -- takes over when one closes, instead of revealing the other windows
+        on_focus_under_fullscreen = 1,
+        exit_window_retains_fullscreen = true,
     },
 
     ecosystem = {

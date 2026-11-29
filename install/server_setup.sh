@@ -124,6 +124,33 @@ sudo apt-get update && sudo apt-get install -y syncthing &&
 # Access it from your local machine via ssh tunnel:
 #   ssh -L <port_local>:127.0.0.1:8384 $user_name@<server_ip>
 
+# ======================== OPTIONAL: login status ========================
+# Shows disk, memory, load, pending updates, reboot required and failed units
+# on every interactive SSH login. Debian has no dynamic MOTD, so use profile.d.
+# For services that need a restart after library updates: sudo apt install needrestart
+sudo tee /etc/profile.d/server-status.sh >/dev/null <<'EOF'
+case $- in *i*) ;; *) return ;; esac
+[ -n "$SSH_CONNECTION" ] || return
+
+echo "== $(hostname) | $(. /etc/os-release && echo "$PRETTY_NAME") | $(uname -r)"
+echo "uptime : $(uptime -p) | load: $(cut -d' ' -f1-3 /proc/loadavg)"
+echo "memory : $(free -h | awk '/Mem/{print $3" / "$2}') | swap: $(free -h | awk '/Swap/{print $3" / "$2}')"
+echo "disk   :"; df -h -x tmpfs -x devtmpfs -x efivarfs --output=target,size,used,pcent | sed 's/^/  /'
+
+n=$(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l)
+[ "$n" -gt 0 ] && echo "UPDATES: $n packages upgradable (sudo apt update && sudo apt upgrade)"
+
+latest=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|/boot/vmlinuz-||' | sort -V | tail -1)
+{ [ -f /var/run/reboot-required ] || [ -n "$latest" ] && [ "$latest" != "$(uname -r)" ]; } &&
+  echo "REBOOT REQUIRED (kernel or libs updated)"
+
+f=$(systemctl --failed --no-legend 2>/dev/null | wc -l)
+[ "$f" -gt 0 ] && echo "FAILED UNITS: $f (systemctl --failed)"
+
+command -v docker >/dev/null && docker ps -q 2>/dev/null | wc -l | sed 's/^/containers running: /'
+echo
+EOF
+
 # ======================== server notes
 # - Know how to reach the provider VNC/rescue console in case you lock yourself out.
 # - Enable provider snapshots and set up offsite backups (restic/rclone to object storage).

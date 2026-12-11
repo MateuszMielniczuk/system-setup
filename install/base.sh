@@ -3,7 +3,7 @@
 install_base() {
   local distro="$1"
 
-  echo "Installing Docker on ${distro}..."
+  echo "Installing base packages on ${distro}..."
 
   # System-specific installations
   case "$distro" in
@@ -22,7 +22,7 @@ install_base() {
     ;;
   esac
 
-  echo "✓ Coding environment setup completed successfully!"
+  echo "✓ Base setup completed successfully!"
 }
 
 install_suse() {
@@ -35,15 +35,28 @@ install_arch() {
   chsh --shell /bin/bash
 
   # appimage support
-  sudo pacman -S fuse
+  sudo pacman -S --needed fuse
 
   # set ufw rules for kde connect
   sudo ufw allow 1714:1764/udp
   sudo ufw allow 1714:1764/tcp
   sudo ufw reload
 
-  # install yey
-  sudo pacman -S --needed git base-devel && git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si
+  # install yay (built in a temp dir so the repo and working directory stay clean)
+  if command -v yay >/dev/null; then
+    echo "yay already installed, skipping."
+  else
+    sudo pacman -S --needed git base-devel
+    (
+      yay_dir=$(mktemp -d) &&
+        git clone https://aur.archlinux.org/yay.git "$yay_dir/yay" &&
+        cd "$yay_dir/yay" &&
+        makepkg -si
+      status=$?
+      rm -rf "$yay_dir"
+      exit $status
+    )
+  fi
 
   # add udev rules for ledger: download, review, then run as root
   local ledger

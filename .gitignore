@@ -20,3 +20,6 @@ herdr/.config/herdr/*
 !herdr/.config/herdr/config.toml
 !herdr/.config/herdr/agents.sh
 !herdr/.config/herdr/workspaces.sh
+
+# downloaded Ledger udev script (install/base.sh fetches it to a temp file)
+add_udev_rules.sh

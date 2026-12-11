@@ -27,6 +27,7 @@ install_hyprland_arch() {
     hyprlock \
     hypridle \
     hyprsunset \
+    hyprshutdown \
     cliphist \
     grim \
     slurp \

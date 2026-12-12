@@ -1,0 +1,18 @@
+[opener]
+edit   = [{ run = 'nvim %s', block = true, desc = "nvim" }]
+image  = [{ run = 'mpv --image-display-duration=inf --no-terminal %s', orphan = true, desc = "mpv" }, { run = 'gthumb %s', orphan = true, desc = "gThumb" }]
+video  = [{ run = 'mpv %s', orphan = true, desc = "mpv" }]
+audio  = [{ run = 'mpv --force-window=no --no-video %s', block = true, desc = "mpv (audio)" }]
+pdf    = [{ run = 'okular %s', orphan = true, desc = "Okular" }]
+browser = [{ run = 'xdg-open %s', orphan = true, desc = "Default app" }]
+
+[open]
+prepend_rules = [
+  { mime = "image/*",           use = ["image", "browser"] },
+  { mime = "video/*",           use = ["video", "browser"] },
+  { mime = "audio/*",           use = ["audio", "browser"] },
+  { mime = "application/pdf",   use = ["pdf", "browser"] },
+  { mime = "text/*",            use = ["edit", "browser"] },
+  { mime = "application/json",  use = ["edit", "browser"] },
+  { url = "*.{md,toml,yaml,yml,lua,sh,conf}", use = ["edit", "browser"] },
+]

@@ -1,6 +1,7 @@
 -- Docked layout: ultrawide on top, laptop below it, centered
 --   G34w 3440x1440 @1.0  -> 0x0
---   eDP-1 1920x1200 @1.0 -> 1280x800 logical, x = (3440-1280)/2
+--   T34w-30 3440x1440 @1.0 -> 0x0 (same layout)
+--   eDP-1 1920x1200 @1.0, x = (3440-1920)/2
 local laptop = "eDP-1"
 
 local function lid_closed()
@@ -29,10 +30,17 @@ hl.monitor({
     scale    = 1,
 })
 
+hl.monitor({
+    output   = "desc:Lenovo Group Limited T34w-30 V30BXNWK",
+    mode     = "3440x1440@60",
+    position = "0x0",
+    scale    = 1,
+})
+
 if lid_closed() and has_external() then
     hl.monitor({ output = laptop, disabled = true })
 else
-    hl.monitor({ output = laptop, mode = "preferred", position = "1080x1440", scale = 1.0 })
+    hl.monitor({ output = laptop, mode = "preferred", position = "760x1440", scale = 1.0 })
 end
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })

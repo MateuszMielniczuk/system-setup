@@ -4,7 +4,7 @@
 #        theme.sh wallpaper           random wallpaper from the current theme (not the current one)
 #        theme.sh wallpaper <file>    set a specific wallpaper
 #        theme.sh wallpaper apply     re-apply the current wallpaper (after docking)
-#        theme.sh rotation on|off|start|status   hourly random wallpaper (Hyprland-only timer)
+#        theme.sh rotation on|off|start|status   random wallpaper every 8 hours (Hyprland-only timer)
 # A wallpaper "name.ext" may have "name-uw.<jpg|png|webp>" next to it: used on screens wider than 2:1.
 
 themes="$HOME/.config/hypr/themes"
@@ -72,7 +72,7 @@ rotation() { # on|off|start|status
   start)
     [[ -f "$flag" ]] && return 0
     systemctl --user is-active -q "$unit.timer" && return 0
-    systemd-run --user --quiet --unit="$unit" --on-calendar=hourly \
+    systemd-run --user --quiet --unit="$unit" --on-calendar="*-*-* 00,08,16:00:00" \
       "$HOME/.config/hypr/scripts/theme.sh" wallpaper
     ;;
   status) [[ -f "$flag" ]] && echo off || echo on ;;

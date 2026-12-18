@@ -23,3 +23,7 @@ herdr/.config/herdr/*
 
 # downloaded Ledger udev script (install/base.sh fetches it to a temp file)
 add_udev_rules.sh
+
+# machine-specific layout written by nwg-displays
+hyprland/.config/hypr/monitors.conf
+hyprland/.config/hypr/workspaces.conf

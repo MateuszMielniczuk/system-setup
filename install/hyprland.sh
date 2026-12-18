@@ -28,6 +28,7 @@ install_hyprland_arch() {
     hypridle \
     hyprsunset \
     hyprshutdown \
+    nwg-displays \
     cliphist \
     grim \
     slurp \

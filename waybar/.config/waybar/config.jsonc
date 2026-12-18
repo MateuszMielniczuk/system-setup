@@ -227,8 +227,8 @@
   "backlight": {
     "format": "{icon} {percent}%",
     "format-icons": ["󰃞", "󰃟", "󰃠"],
-    "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
-    "on-scroll-down": "brightnessctl -e4 -n2 set 5%-"
+    "on-scroll-up": "~/.config/hypr/scripts/osd.sh brightness up cursor",
+    "on-scroll-down": "~/.config/hypr/scripts/osd.sh brightness down cursor"
   },
 
   "network": {

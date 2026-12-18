@@ -30,7 +30,15 @@ ddc_step() { # bus, +5/-5 -> prints new level
     cur=$(ddcutil --bus "$bus" getvcp 10 --brief 2>/dev/null | awk '{ print $4 }')
   fi
   [[ "$cur" =~ ^[0-9]+$ ]] || return 1
-  new=$((cur + $2))
+  # Step in perceived brightness (gamma 2.5, like the laptop's -e4 curve): equal key presses
+  # look equal, instead of big visible jumps at the low end
+  new=$(awk -v c="$cur" -v d="$2" 'BEGIN {
+    g = 2.5; p = 100 * (c / 100) ^ (1 / g) + d
+    if (p > 100) p = 100; if (p < 0) p = 0
+    n = int(100 * (p / 100) ^ g + 0.5)
+    if (d > 0 && n <= c) n = c + 1
+    if (d < 0 && n >= c) n = c - 1
+    print n }')
   ((new > 100)) && new=100
   ((new < 0)) && new=0
   echo "$new" >"$level"
@@ -51,11 +59,17 @@ ddc_step() { # bus, +5/-5 -> prints new level
       ddcutil --bus "$bus" --noverify setvcp 10 "$v" >/dev/null 2>&1
       sent=$v
     done
-  ) 9>"$run/ddc-$1.lock" &
+  ) 9>"$run/ddc-$1.lock" >/dev/null 2>&1 &
   echo "$new"
 }
 
-monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+# Keys act on the focused monitor; the bar passes "cursor" so scrolling it acts on the screen it is on
+if [[ "$3" == cursor ]]; then
+  read -r cx cy < <(hyprctl cursorpos -j | jq -r '"\(.x) \(.y)"')
+  monitor=$(hyprctl monitors -j | jq -r --argjson x "$cx" --argjson y "$cy" '.[]
+    | select(.x <= $x and $x < .x + .width / .scale and .y <= $y and $y < .y + .height / .scale) | .name' | head -1)
+fi
+[[ -n "$monitor" ]] || monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
 
 case "$1 $2" in
 "volume up") wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ && "$(dirname "$0")/volume-sound.sh" ;;
@@ -113,7 +127,9 @@ brightness)
     read -r bus model < <(ddc_info "$monitor")
     step=5
     [[ "$2" == down ]] && step=-5
-    if [[ -n "$bus" ]] && pct=$(ddc_step "$bus" "$step"); then
+    if [[ -n "$bus" ]] && ddc_step "$bus" "$step" >/dev/null; then
+      # Show the newest level, not this call's: with fast repeats calls finish out of order
+      pct=$(<"$run/ddc-$bus.level")
       show "$icon" "Brightness" "${model:-$monitor}: $pct%" "$pct"
     else
       show "$icon" "Brightness" "$monitor: DDC/CI not available"

@@ -178,6 +178,7 @@ section("Session")
 bind("Escape",        hl.dsp.exec_cmd(scripts .. "lock.sh"),       "Lock screen")
 bind("SHIFT + E",     hl.dsp.exec_cmd(scripts .. "powermenu.sh"),    "Power menu")
 bind("SHIFT + B",     hl.dsp.exec_cmd("pkill waybar; waybar"),       "Restart bar")
+bind("SHIFT + M",     hl.dsp.exec_cmd("nwg-displays"),               "Arrange monitors (position, scale, mirror)")
 
 -- Passthrough: all shortcuts off so keys reach a VM / remote desktop; same key exits.
 -- Media keys and the lid switch stay active (submap_universal).
